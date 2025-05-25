@@ -1,0 +1,4 @@
+make nice icons
+standalone gameboy .png for other backgrounds
+nice color for selection background
+increase terminal size?

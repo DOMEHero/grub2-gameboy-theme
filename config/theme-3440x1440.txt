@@ -7,27 +7,38 @@ title-text: ""
 #title-font: "Unifont Bold 32"
 #title-color: "#ffffff"
 
-terminal-font: "Terminus Regular 22"
-terminal-left: "0"
-terminal-top: "470"
+terminal-font: "Pokemon GB Regular 18"
+terminal-left: "510"
+terminal-top: "370"
 terminal-width: "630"
 terminal-height: "400"
 terminal-box: "menu_bkg_*.png"
+
++ label {
+    text = "GRUB-2 Bootloader"
+    font = "Pokemon GB Regular 22"
+    color = "#222744"
+    align = "center"
+    left = 910
+    top = 470
+    height = 40
+    width = 630
+}
 
 + boot_menu {
     menu_pixmap_style = "boot_menu_*.png"
     left = 910
     width = 630
-    top = 470
-    height = 400
-    item_font = "Unifont Bold 32"
-    item_color = "#000000"
-    selected_item_color = "#ffffff"
+    top = 510
+    height = 360
+    item_font = "Pokemon GB Regular 16"
+    item_color = "#222744"
+    selected_item_color = "#fffdfe"
     icon_width = 48
     icon_height = 48
-    item_icon_space = 24
+    item_icon_space = 12
     item_height = 78
-    item_padding = 8
+    item_padding = 5
     item_spacing = 0
     selected_item_pixmap_style = "select_*.png"
     scrollbar = false
@@ -40,17 +51,18 @@ terminal-box: "menu_bkg_*.png"
     top = 840
     height = 20
     text = "Booting in %d seconds..."
-    text_color = "#ffffff"
-    font = "Unifont Regular 24"
+    text_color = "#fffdfe"
+    font = "Pokemon GB Regular 18"
 }
 
 + label {
-    text = "GRUB-2 Bootloader - (c) WaSt"
-    font = "Unifont Regular 32"
-    color = "#ffffff"
-    align = "center"
-    left = 1050
-    top = 380
+    top = 1250
+    left = 850
+    width = 780
     height = 40
-    width = 350
+    text = "@KEYMAP_SHORT@"
+    align = "center"
+    font = "Pokemon GB Regular 18"
+    color = "#fffdfe"
 }
+
