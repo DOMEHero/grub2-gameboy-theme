@@ -1,2 +1,3 @@
-﻿license: Freeware
-link: https://www.fontspace.com/pokemon-gb-font-f9621
+﻿author: Jackster Productions
+license: Freeware
+source: https://www.fontspace.com/pokemon-gb-font-f9621
