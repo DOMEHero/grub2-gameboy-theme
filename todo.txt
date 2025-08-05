@@ -1,1 +1,2 @@
 make nice icons
+find appropriate license

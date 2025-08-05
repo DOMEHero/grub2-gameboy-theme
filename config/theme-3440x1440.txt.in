@@ -31,9 +31,9 @@ terminal-box: "menu_bkg_*.png"
     height = 340
     item_font = "Pokemon GB Regular 16"
     item_color = "#222744"
-    selected_item_color = "#fffdfe"
-    icon_width = 48
-    icon_height = 48
+    selected_item_color = "#222744"
+    icon_width = 54
+    icon_height = 54
     item_icon_space = 12
     item_height = 78
     item_padding = 5

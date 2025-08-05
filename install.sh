@@ -17,11 +17,6 @@ COLOR_RED="\033[0;31m"
 COLOR_YELLOW="\033[0;33m"
 COLOR_BLUE="\033[0;34m"
 COLOR_PURPLE="\033[0;35m"
-# b_CDEF=" \033[1;37m"                                # bold default color
-# b_CCIN=" \033[1;36m"                                # bold info color
-# b_CGSC=" \033[1;32m"                                # bold success color
-# b_CRER=" \033[1;31m"                                # bold error color
-# b_CWAR=" \033[1;33m"                                # bold warning color
 
 
 #######################
@@ -184,7 +179,7 @@ if [ "$OUTPUT_DIR" != "" ]; then
 	      prompt -w "Output directory \"${OUTPUT_DIR}\" does not exist!"
               read -p "Do you want to create it? (y/n) " yn
 
-	      case $yn n
+	      case $yn in
 	          y)
 		      prompt -v "Creating output directory ${OUTPUT_DIR}"
 	              mkdir ${OUTPUT_DIR}
