@@ -31,15 +31,18 @@ COLOR_PURPLE="\033[0;35m"
 prompt () {
   case ${1} in
     "-s"|"--success")
-      echo -e " ${COLOR_GREEN}${@/-s/}${COLOR_RESET}";;  # print success message
+      echo -e "${COLOR_GREEN}${@/-s/}${COLOR_RESET}";;
     "-e"|"--error")
-      echo -e " ${COLOR_RED}${@/-e/}${COLOR_RESET}";;    # print error message
+      echo -e "${COLOR_RED}${@/-e/}${COLOR_RESET}";;
     "-w"|"--warning")
-      echo -e " ${COLOR_YELLOW}${@/-w/}${COLOR_RESET}";;  # print warning message
+      echo -e "${COLOR_YELLOW}${@/-w/}${COLOR_RESET}";;
     "-v"|"--verbose")
-      echo -e " ${COLOR_BLUE}${@/-v/}${COLOR_RESET}";;     # print verbose message
-	"-i"|"--info")
-      echo -e " ${COLOR_RESET}${@/-i/}";;				  # print info message
+      if [[ ${VERBOSE} == "true" ]]; then
+        echo -e "${COLOR_RESET}${@/-v/}"
+      fi
+      ;;
+    "-i"|"--info")
+      echo -e "${COLOR_RESET}${@/-i/}";;
     *)
     echo -e "$@"
     ;;
@@ -49,16 +52,19 @@ prompt () {
 usage() {
 cat << EOF
 
-Usage: $0 [OPTION]...
+Usage: $0 [OPTIONS]...
 
 OPTIONS:
-  -t, --theme                 theme variant(s)          [earth-equation]                    (default is earth-equation)
-  -s, --screen                screen resolution         [1920x1080|3440x1440]               (default is 3440x1440)
-  -o, --output                install output directory
-  -y, --yes                   install without asking again
+  -b, --background    background image (must be located in assets/<screen>/backgrounds/)
+  -c, --color         gameboy color                   [blue|cyan|green|orange|red|violet|yellow]
+  -s, --screen        screen resolution               [1920x1080|3440x1440]
+  -a, --align         gameboy horiziontal alignment   [left|center|right]
+  -o, --output        install output directory
+  -y, --yes           install without asking again
+  -d, --mkdir         make directory if it does not exist
 
-  -v, --verbose               verbose output
-  -h, --help                  show this help
+  -v, --verbose       verbose output
+  -h, --help          show this help
 
 EOF
 }
@@ -81,42 +87,59 @@ echo -e "${COLOR_RESET}"
 # Arguments
 #######################
 
-THEME="earth-equation"
-SCREEN="3440x1440"
+BACKGROUND=""
+SCREEN=""
 OUTPUT_DIR=""
 VERBOSE=false
 ASK_AGAIN=true
+GB_COLOR=""
+ALIGNMENT=""
+MKDIR=false
 
 # parse arguments
 while [[ $# -gt 0 ]]; do
   case $1 in
-    -t|--theme)
-      THEME="$2"
+    -b|--background)
+      BACKGROUND="$2"
       shift # past argument
       shift # past value
+      ;;
+    -c|--color)
+      GB_COLOR="$2"
+      shift
+      shift
       ;;
     -s|--screen)
       SCREEN="$2"
-      shift # past argument
-      shift # past value
+      shift
+      shift
       ;;
     -o|--output)
       OUTPUT_DIR="$2"
-      shift # past argument
-	  shift # past value
+      shift
+      shift
       ;;
-	-v|--verbose)
-	  VERBOSE=true
-	  shift # past argument
-	  ;;
-	-y|--yes)
-	  ASK_AGAIN=false
-	  shift # past argument
-	  ;;
-	-h|--help)
-	  usage
-	  exit 1
-	  ;;
+    -a|--align)
+      ALIGNMENT="$2"
+      shift
+      shift
+      ;;
+    -v|--verbose)
+      VERBOSE=true
+      shift
+      ;;
+    -y|--yes)
+      ASK_AGAIN=false
+      shift
+      ;;
+    -d|--mkdir)
+      MKDIR=true
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 1
+      ;;
     -*|--*|*)
       echo "Unknown option $1"
       exit 1
@@ -125,36 +148,99 @@ while [[ $# -gt 0 ]]; do
 done
 
 # validate arguments
-case ${THEME} in
-	earth-equation)
-		prompt -i "* Theme:\t${THEME}"
-		;;
-	*)
-		prompt -e "Invalid theme: ${THEME}"
-		usage
-		exit 1
-		;;
-esac
 
 case ${SCREEN} in
 	3440x1440)
-		prompt -i "* Screen:\t${SCREEN}"
+		ASSETS_DIR="./assets/${SCREEN}"
 		;;
 	*)
-		prompt -e "Screen resolution ${SCREEN} not supported!"
+		prompt -e "Screen resolution \"${SCREEN}\" not supported!"
 		usage
 		exit 1
 		;;
 esac
 
+if [ "$BACKGROUND" != "" ]; then
+	if [ -f "./assets/${SCREEN}/backgrounds/${BACKGROUND}.png" ]; then
+	  BACKGROUND_IMAGE="${ASSETS_DIR}/backgrounds/${BACKGROUND}.png"
+	else
+	  prompt -e "Background image \"${BACKGROUND}.png\" not found in assets/${SCREEN}/backgrounds/!"
+	  exit 1
+	fi
+else
+	prompt -e "Background image (option -b) required!"
+	usage
+	exit 1
+fi
+
+
 if [ "$OUTPUT_DIR" != "" ]; then
-	prompt -i "* Output:\t${OUTPUT_DIR}"
+
+	if [ ! -d "${OUTPUT_DIR}" ]; then
+	    if [ "${MKDIR}" == "true" ]; then
+	      prompt -v "Creating output directory ${OUTPUT_DIR}"
+	      mkdir ${OUTPUT_DIR}
+	    else
+	      prompt -w "Output directory \"${OUTPUT_DIR}\" does not exist!"
+              read -p "Do you want to create it? (y/n) " yn
+
+	      case $yn n
+	          y)
+		      prompt -v "Creating output directory ${OUTPUT_DIR}"
+	              mkdir ${OUTPUT_DIR}
+                      ;;
+	          n)
+		      prompt -i "Aborting..."
+		      exit 1
+		      ;;
+	          *)
+		      prompt -e "Invalid response"
+		      exit 1
+		      ;;
+	      esac
+	    fi
+	fi
 else
 	prompt -e "Output directory (option -o) required!"
 	usage
 	exit 1
 fi
 
+case ${GB_COLOR} in
+	blue) ;&
+	cyan) ;&
+	green) ;&
+	orange) ;&
+	red) ;&
+	violet) ;&
+	yellow)
+		GB_IMAGE="${ASSETS_DIR}/gameboy/gameboy-${GB_COLOR}.png"
+		;;
+	*)
+		prompt -e "Gameboy color \"${GB_COLOR}\" not supported!"
+		usage
+		exit 1
+		;;
+esac
+
+case ${ALIGNMENT} in
+	left) ;&
+	center) ;&
+	right) ;;
+	*)
+		prompt -e "Gameboy alignment \"${ALIGNMENT}\" not supported!"
+		usage
+		exit 1
+		;;
+esac
+
+echo ""
+prompt -i "Configuration:"
+prompt -i "* Screen:\t\t${SCREEN}"
+prompt -i "* Background:\t\t${BACKGROUND}.png"
+prompt -i "* Gameboy alignment:\t${ALIGNMENT}"
+prompt -i "* Gameboy color:\t${GB_COLOR}"
+prompt -i "* Output:\t\t${OUTPUT_DIR}"
 echo ""
 
 if [ $ASK_AGAIN = true ]; then
@@ -178,22 +264,96 @@ fi
 prompt -i "Installing..."
 echo ""
 
+
 #######################
-# Main
+# Generate background
 #######################
 
+SCREEN_WIDTH="${SCREEN%x*}"
+SCREEN_HEIGHT="${SCREEN#*x}"
+GB_IMAGE_DIM=`file ${GB_IMAGE} -b | grep -Eo "[[:digit:]]+ *x *[[:digit:]]+" | tr -d '[:space:]'`
+GB_WIDTH="${GB_IMAGE_DIM%x*}"
+GB_HEIGHT="${GB_IMAGE_DIM#*x}"
+GB_OFFSET_Y=$(( (${SCREEN_HEIGHT} - ${GB_HEIGHT}) / 2 )) # center vertically
 
-prompt -s "Success"
-prompt -e "Error"
-prompt -w "Warning"
-prompt -i "Info"
+# horizontal center of gameboy at 1/3, 2/3, or 1/2 of screen width
+if [[ "$ALIGNMENT" == "left" ]]; then
+  GB_OFFSET_X=$(( ($SCREEN_WIDTH * 1 / 3) - (${GB_WIDTH} / 2) ))
+elif [[ "$ALIGNMENT" == "right" ]]; then
+  GB_OFFSET_X=$(( ($SCREEN_WIDTH * 2 / 3) - (${GB_WIDTH} / 2) ))
+else # center
+  GB_OFFSET_X=$(( ($SCREEN_WIDTH - $GB_WIDTH) / 2 ))
+fi
+
+prompt -v "Background image:\t${BACKGROUND_IMAGE}"
+prompt -v "Gameboy image:\t\t${GB_IMAGE} (${GB_WIDTH}x${GB_HEIGHT})"
+prompt -v "Gameboy image offset:\t${GB_OFFSET_X}|${GB_OFFSET_Y}"
+
+ffmpeg -i ${BACKGROUND_IMAGE} \
+       -i ${GB_IMAGE} \
+       -y \
+       -filter_complex "overlay=x=${GB_OFFSET_X}:y=${GB_OFFSET_Y}" \
+       -v 24 \
+       -update true \
+       ${OUTPUT_DIR}/background.png
 
 
-# cp assets/backgrounds/grub-gameboy-3440x1440.png tmp/background.png
+#######################
+# Generate fonts
+#######################
 
-# cp -a --no-preserve=ownership assets/icons/icons-3440x1440/*.png tmp/icons/
+if [[ "$SCREEN" == "3440x1440" ]]; then
+    FONT_SIZES="16 18 20 26"
+fi
 
-# cp -a --no-preserve=ownership assets/fonts/*.pf2 tmp/
+for size in ${FONT_SIZES}; do
+    prompt -v "mkfont: Pokemon GB ${size}"
+    grub-mkfont -o ${OUTPUT_DIR}/pokemon-gb-${size}.pf2 -s ${size} ./assets/fonts/PokemonGb-RAeo.ttf
+done
 
-# cp config/theme-3440x1440.txt tmp/theme.txt
+
+#######################
+# Configure theme.txt
+#######################
+
+if [[ "${ALIGNMENT}" == "left" ]]; then
+    SCREEN_X=820
+    PROGRESS_BAR_X=830
+    KEYMAP_X=400
+elif [[ "${ALIGNMENT}" == "right" ]]; then
+    SCREEN_X=1970
+    PROGRESS_BAR_X=1980
+    KEYMAP_X=1550
+else # center
+    SCREEN_X=1390
+    PROGRESS_BAR_X=1400
+    KEYMAP_X=970
+fi
+
+prompt -v "Gameboy screen at X:\t\t${SCREEN_X}"
+prompt -v "Gameboy progress bar at X:\t${PROGRESS_BAR_X}"
+prompt -v "Keymap description at X:\t${KEYMAP_X}"
+
+sed -e "s/@SCREEN_X@/${SCREEN_X}/g" \
+    -e "s/@PROGRESS_BAR_X@/${PROGRESS_BAR_X}/g" \
+    -e "s/@KEYMAP_X@/${KEYMAP_X}/g" \
+    ./config/theme-${SCREEN}.txt.in > ${OUTPUT_DIR}/theme.txt
+
+
+#######################
+# Copy icons
+#######################
+
+prompt -v "Copying icons..."
+cp -r --no-preserve=ownership ${ASSETS_DIR}/icons ${OUTPUT_DIR}
+
+prompt -v "Copying remaining assets..."
+cp --no-preserve=ownership ${ASSETS_DIR}/select* ${OUTPUT_DIR}
+
+
+#######################
+# Done
+#######################
+
+prompt -s "Successfully installed GRUB-2 Gameboy Theme to ${OUTPUT_DIR}"
 

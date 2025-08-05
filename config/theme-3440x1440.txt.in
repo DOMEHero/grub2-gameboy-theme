@@ -2,35 +2,33 @@
 
 desktop-image: "background.png"
 
-#title-text: "GRUB-2 Bootloader"
+# no title
 title-text: ""
-#title-font: "Unifont Bold 32"
-#title-color: "#ffffff"
 
 terminal-font: "Pokemon GB Regular 18"
-terminal-left: "510"
-terminal-top: "370"
+terminal-left: "@SCREEN_X@"
+terminal-top: "460"
 terminal-width: "630"
-terminal-height: "400"
+terminal-height: "430"
 terminal-box: "menu_bkg_*.png"
 
 + label {
     text = "GRUB-2 Bootloader"
-    font = "Pokemon GB Regular 22"
+    font = "Pokemon GB Regular 26"
     color = "#222744"
     align = "center"
-    left = 910
+    left = @SCREEN_X@
     top = 470
     height = 40
-    width = 630
+    width = 660
 }
 
 + boot_menu {
     menu_pixmap_style = "boot_menu_*.png"
-    left = 910
-    width = 630
+    left = @SCREEN_X@
+    width = 660
     top = 510
-    height = 360
+    height = 340
     item_font = "Pokemon GB Regular 16"
     item_color = "#222744"
     selected_item_color = "#fffdfe"
@@ -46,23 +44,25 @@ terminal-box: "menu_bkg_*.png"
 
 + progress_bar {
     id = "__timeout__"
-    left = 910
-    width = 630
-    top = 840
-    height = 20
+    left = @PROGRESS_BAR_X@
+    width = 640
+    top = 850
+    height = 30
     text = "Booting in %d seconds..."
     text_color = "#fffdfe"
+    bg_color = "#656ea3"
+    fg_color = "#222744"
     font = "Pokemon GB Regular 18"
 }
 
 + label {
-    top = 1250
-    left = 850
-    width = 780
-    height = 40
+    top = 1230
+    left = @KEYMAP_X@
+    width = 1500
+    height = 50
     text = "@KEYMAP_SHORT@"
     align = "center"
-    font = "Pokemon GB Regular 18"
+    font = "Pokemon GB Regular 20"
     color = "#fffdfe"
 }
 
