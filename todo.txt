@@ -1,3 +1,11 @@
 make nice icons
 find appropriate license
 icon color 1a1f38
+readme
+1080p
+allow out-of-tree backgrounds, but check size
+-a|--align: center/left/right or absolute x/y
+background image or color
+icon-color
+support config file
+match icon_width, icon_height with actual icon sizes
