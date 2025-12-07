@@ -12,7 +12,8 @@ OUTPUT_DIR=""
 VERBOSE=false
 ASK_AGAIN=true
 GB_COLOR=""
-ALIGNMENT=""
+X_POS=""
+Y_POS="center"
 CREATE_OUTPUT_DIR=false
 ASSETS=""
 
@@ -27,14 +28,15 @@ usage()
 Usage: $0 [OPTIONS]...
 
 OPTIONS:
-  -b, --background    background image (must be located in assets/<screen>/backgrounds/)
+  -b, --background    path to background image
   -c, --color         gameboy color                   [blue|cyan|green|orange|red|violet|yellow]
   -s, --screen        screen resolution               e.g. 1920x1080, 3440x1440,...
-  -a, --align         gameboy horiziontal alignment   [left|center|right]
   -o, --output        install output directory
   -y, --yes           install without asking again
-  -d, --mkdir         make directory if it does not exist
+  -d, --mkdir         create directory if nonexisting
   -a, --assets        asset size to use               [1080p|2k|4k]
+  -X, --xpos          X position of gameboy           predefined [left|center|right], or custom absolute position
+  -Y, --ypos          Y position of gameboy           custom absolute position, defaults to vertical center
 
   -v, --verbose       verbose output
   -h, --help          show this help
@@ -88,6 +90,16 @@ parse_arguments()
 			usage
 			exit 0
 			;;
+		-X|--xpos)
+			X_POS="$2"
+			shift
+			shift
+			;;
+		-Y|--ypos)
+			Y_POS="$2"
+			shift
+			shift
+			;;
 		-*|--*|*)
 			echo "Unknown option $1"
 			exit 1
@@ -113,7 +125,8 @@ validate_arguments()
 		1080p) ;&
 		2k) ;&
 		4k)
-			ASSETS_DIR="./assets/${ASSETS}"
+			ASSETS_DIR="${BASE_DIR}/assets/${ASSETS}"
+			source ${ASSETS_DIR}/assets.conf
 			;;
 		*)
 			if [ -z "$ASSETS" ]; then
@@ -127,7 +140,16 @@ validate_arguments()
 	esac
 
 	if [ -n "$BACKGROUND_IMG" ]; then
-		if [ ! -f "${BACKGROUND_IMG}" ]; then
+		if [ -f "${BACKGROUND_IMG}" ]; then
+			BACKGROUND_IMG_DIM=`file ${BACKGROUND_IMG} -b | grep -Eo "[[:digit:]]+ *x *[[:digit:]]+" | tr -d '[:space:]'`
+			BACKGROUND_IMG_WIDTH="${BACKGROUND_IMG_DIM%x*}"
+			BACKGROUND_IMG_HEIGHT="${BACKGROUND_IMG_DIM#*x}"
+
+			if [[ $SCREEN_WIDTH != $BACKGROUND_IMG_WIDTH || $SCREEN_HEIGHT != $BACKGROUND_IMG_HEIGHT ]]; then
+				prompt -e "Background image dimension (${BACKGROUND_IMG_DIM}) does not match screen resolution (${SCREEN_RES})"
+				exit 1
+			fi
+		else
 		  prompt -e "Background image \"${BACKGROUND_IMG}\" not found!"
 		  usage
 		  exit 1
@@ -178,6 +200,9 @@ validate_arguments()
 		violet) ;&
 		yellow)
 			GB_IMAGE="${ASSETS_DIR}/gameboy/gameboy-${GB_COLOR}.png"
+			GB_IMAGE_DIM=`file ${GB_IMAGE} -b | grep -Eo "[[:digit:]]+ *x *[[:digit:]]+" | tr -d '[:space:]'`
+			GB_IMAGE_WIDTH="${GB_IMAGE_DIM%x*}"
+			GB_IMAGE_HEIGHT="${GB_IMAGE_DIM#*x}"
 			;;
 		*)
 			prompt -e "Gameboy color \"${GB_COLOR}\" not supported!"
@@ -186,15 +211,52 @@ validate_arguments()
 			;;
 	esac
 
-	case ${ALIGNMENT} in
-		left) ;&
-		center) ;&
-		right) ;;
+	local num_regex="^[0-9]{1,5}$"
+
+	case ${X_POS} in
+		left)
+			X_POS=$(( ($SCREEN_WIDTH * 1 / 3) - (${GB_IMAGE_WIDTH} / 2) ))
+			;;
+		center)
+			X_POS=$(( (${SCREEN_WIDTH} - ${GB_IMAGE_WIDTH}) / 2 ))
+			;;
+		right)
+			X_POS=$(( ($SCREEN_WIDTH * 2 / 3) - (${GB_IMAGE_WIDTH} / 2) ))
+			;;
 		*)
-			prompt -e "Gameboy alignment \"${ALIGNMENT}\" not supported!"
-			usage
-			exit 1
+			if [[ ! $X_POS =~ $num_regex ]]; then
+				prompt -e "Custom X position of gameboy (option -X) must be a number: \"${X_POS}\""
+				usage
+				exit 1
+			fi
 			;;
 	esac
+
+	# check if x_pos + gameboy-width > screen-width
+	if (( X_POS + GB_IMAGE_WIDTH > SCREEN_WIDTH )); then
+		prompt -e "Gameboy does not fit on screen with the x position being: ${X_POS}"
+		prompt -e "${X_POS} + ${GB_IMAGE_WIDTH} (gameboy width) > ${SCREEN_WIDTH} (screen width)"
+		exit 1
+	fi
+
+	case ${Y_POS} in
+		center)
+			Y_POS=$(( (${SCREEN_HEIGHT} - ${GB_IMAGE_HEIGHT}) / 2 ))
+			;;
+		*)
+			if [[ ! $Y_POS =~ $num_regex ]]; then
+				prompt -e "Custom Y position of gameboy (option -Y) must be a number: \"${Y_POS}\""
+				usage
+				exit 1
+			fi
+			;;
+	esac
+
+	# check if y_pos + gameboy-height > screen-height
+	if (( Y_POS + GB_IMAGE_HEIGHT > SCREEN_HEIGHT )); then
+		prompt -e "Gameboy does not fit on screen with the y position being: ${Y_POS}"
+		prompt -e "${Y_POS} + ${GB_IMAGE_HEIGHT} (gameboy height) > ${SCREEN_HEIGHT} (screen height)"
+		exit 1
+	fi
 }
 

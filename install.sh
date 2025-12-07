@@ -34,16 +34,14 @@ parse_arguments $@
 validate_arguments
 check_dependencies
 
-
-
-
 echo ""
 prompt -i "Configuration:"
-prompt -i "* Screen:\t\t${SCREEN}"
-prompt -i "* Background:\t\t${BACKGROUND}.png"
-prompt -i "* Gameboy alignment:\t${ALIGNMENT}"
-prompt -i "* Gameboy color:\t${GB_COLOR}"
-prompt -i "* Output:\t\t${OUTPUT_DIR}"
+prompt -i "\t* Screen:\t\t${SCREEN_RES}"
+prompt -i "\t* Background:\t\t${BACKGROUND_IMG}"
+prompt -i "\t* Asset size:\t\t${ASSETS}"
+prompt -i "\t* Gameboy color:\t${GB_COLOR}"
+prompt -i "\t* Gameboy position:\t${X_POS}|${Y_POS}"
+prompt -i "\t* Output dir:\t\t${OUTPUT_DIR}"
 echo ""
 
 if [ $ASK_AGAIN = true ]; then
@@ -72,29 +70,15 @@ echo ""
 # Generate background
 #######################
 
+prompt -v "Merging background with gameboy image:"
+prompt -v "+ Background: ${BACKGROUND_IMG}"
+prompt -v "+ Gameboy: ${GB_IMAGE} (${GB_IMAGE_WIDTH}x${GB_IMAGE_HEIGHT})"
+echo ""
 
-GB_IMAGE_DIM=`file ${GB_IMAGE} -b | grep -Eo "[[:digit:]]+ *x *[[:digit:]]+" | tr -d '[:space:]'`
-GB_WIDTH="${GB_IMAGE_DIM%x*}"
-GB_HEIGHT="${GB_IMAGE_DIM#*x}"
-GB_OFFSET_Y=$(( (${SCREEN_HEIGHT} - ${GB_HEIGHT}) / 2 )) # center vertically
-
-# horizontal center of gameboy at 1/3, 2/3, or 1/2 of screen width
-if [[ "$ALIGNMENT" == "left" ]]; then
-  GB_OFFSET_X=$(( ($SCREEN_WIDTH * 1 / 3) - (${GB_WIDTH} / 2) ))
-elif [[ "$ALIGNMENT" == "right" ]]; then
-  GB_OFFSET_X=$(( ($SCREEN_WIDTH * 2 / 3) - (${GB_WIDTH} / 2) ))
-else # center
-  GB_OFFSET_X=$(( ($SCREEN_WIDTH - $GB_WIDTH) / 2 ))
-fi
-
-prompt -v "Background image:\t${BACKGROUND_IMAGE}"
-prompt -v "Gameboy image:\t\t${GB_IMAGE} (${GB_WIDTH}x${GB_HEIGHT})"
-prompt -v "Gameboy image offset:\t${GB_OFFSET_X}|${GB_OFFSET_Y}"
-
-ffmpeg -i ${BACKGROUND_IMAGE} \
+ffmpeg -i ${BACKGROUND_IMG} \
        -i ${GB_IMAGE} \
        -y \
-       -filter_complex "overlay=x=${GB_OFFSET_X}:y=${GB_OFFSET_Y}" \
+       -filter_complex "overlay=x=${X_POS}:y=${Y_POS}" \
        -v 24 \
        -update true \
        ${OUTPUT_DIR}/background.png
@@ -104,15 +88,26 @@ ffmpeg -i ${BACKGROUND_IMAGE} \
 # Generate fonts
 #######################
 
-if [[ "$SCREEN" == "3440x1440" ]]; then
-    FONT_SIZES="16 18 20 26"
-fi
-
 for size in ${FONT_SIZES}; do
     prompt -v "mkfont: Pokemon GB ${size}"
     grub-mkfont -o ${OUTPUT_DIR}/pokemon-gb-${size}.pf2 -s ${size} ./assets/fonts/PokemonGb-RAeo.ttf
 done
 
+echo ""
+
+
+#######################
+# Copy icons
+#######################
+
+prompt -v "Copying ${ASSETS} icons..."
+cp -r --no-preserve=ownership ${ASSETS_DIR}/icons ${OUTPUT_DIR}
+
+prompt -v "Copying remaining ${ASSETS} assets..."
+cp --no-preserve=ownership ${ASSETS_DIR}/select* ${OUTPUT_DIR}
+
+# for now
+exit 0
 
 #######################
 # Configure theme.txt
@@ -140,17 +135,6 @@ sed -e "s/@SCREEN_X@/${SCREEN_X}/g" \
     -e "s/@PROGRESS_BAR_X@/${PROGRESS_BAR_X}/g" \
     -e "s/@KEYMAP_X@/${KEYMAP_X}/g" \
     ./config/theme-${SCREEN}.txt.in > ${OUTPUT_DIR}/theme.txt
-
-
-#######################
-# Copy icons
-#######################
-
-prompt -v "Copying icons..."
-cp -r --no-preserve=ownership ${ASSETS_DIR}/icons ${OUTPUT_DIR}
-
-prompt -v "Copying remaining assets..."
-cp --no-preserve=ownership ${ASSETS_DIR}/select* ${OUTPUT_DIR}
 
 
 #######################
