@@ -103,43 +103,43 @@ echo ""
 prompt -v "Copying ${ASSETS} icons..."
 cp -r --no-preserve=ownership ${ASSETS_DIR}/icons ${OUTPUT_DIR}
 
-prompt -v "Copying remaining ${ASSETS} assets..."
+prompt -v "Copying remaining ${ASSETS} assets...\n"
 cp --no-preserve=ownership ${ASSETS_DIR}/select* ${OUTPUT_DIR}
 
-# for now
-exit 0
 
 #######################
 # Configure theme.txt
 #######################
 
-if [[ "${ALIGNMENT}" == "left" ]]; then
-    SCREEN_X=820
-    PROGRESS_BAR_X=830
-    KEYMAP_X=400
-elif [[ "${ALIGNMENT}" == "right" ]]; then
-    SCREEN_X=1970
-    PROGRESS_BAR_X=1980
-    KEYMAP_X=1550
-else # center
-    SCREEN_X=1390
-    PROGRESS_BAR_X=1400
-    KEYMAP_X=970
-fi
+GB_SCREEN_X=$(( X_POS + GB_SCREEN_OFFSET_X ))
+GB_SCREEN_Y=$(( Y_POS + GB_SCREEN_OFFSET_Y ))
+PROGRESS_BAR_X=$(( X_POS + PROGRESS_BAR_OFFSET_X ))
+PROGRESS_BAR_Y=$(( Y_POS + PROGRESS_BAR_OFFSET_Y ))
+KEYMAP_X=$(( X_POS + KEYMAP_OFFSET_X ))
+KEYMAP_Y=$(( Y_POS + GB_IMAGE_HEIGHT + KEYMAP_OFFSET_Y ))
+BOOT_TITLE_Y=$(( GB_SCREEN_Y + BOOT_TITLE_OFFSET_Y ))
+BOOT_MENU_Y=$(( BOOT_TITLE_Y + BOOT_TITLE_HEIGHT ))
 
-prompt -v "Gameboy screen at X:\t\t${SCREEN_X}"
-prompt -v "Gameboy progress bar at X:\t${PROGRESS_BAR_X}"
-prompt -v "Keymap description at X:\t${KEYMAP_X}"
+prompt -v "Gameboy screen at:\t\t${GB_SCREEN_X}|${GB_SCREEN_Y}"
+prompt -v "Gameboy progress bar at:\t${PROGRESS_BAR_X}|${PROGRESS_BAR_Y}"
+prompt -v "Keymap description at:\t\t${KEYMAP_X}|${KEYMAP_Y}"
+prompt -v "Gameboy boot title at:\t\t${GB_SCREEN_X}|${BOOT_TITLE_Y}"
+prompt -v "Gameboy boot menu at:\t\t${GB_SCREEN_X}|${BOOT_MENU_Y}"
 
-sed -e "s/@SCREEN_X@/${SCREEN_X}/g" \
+sed -e "s/@SCREEN_X@/${GB_SCREEN_X}/g" \
+    -e "s/@SCREEN_Y@/${GB_SCREEN_Y}/g" \
     -e "s/@PROGRESS_BAR_X@/${PROGRESS_BAR_X}/g" \
+    -e "s/@PROGRESS_BAR_Y@/${PROGRESS_BAR_Y}/g" \
     -e "s/@KEYMAP_X@/${KEYMAP_X}/g" \
-    ./config/theme-${SCREEN}.txt.in > ${OUTPUT_DIR}/theme.txt
+    -e "s/@KEYMAP_Y@/${KEYMAP_Y}/g" \
+    -e "s/@BOOT_TITLE_Y@/${BOOT_TITLE_Y}/g" \
+    -e "s/@BOOT_MENU_Y@/${BOOT_MENU_Y}/g" \
+    ./config/theme-${ASSETS}.txt.in > ${OUTPUT_DIR}/theme.txt
 
 
 #######################
 # Done
 #######################
 
-prompt -s "Successfully installed GRUB-2 Gameboy Theme to ${OUTPUT_DIR}"
+prompt -s "\nSuccessfully installed GRUB-2 Gameboy Theme to ${OUTPUT_DIR}"
 

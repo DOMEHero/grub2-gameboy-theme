@@ -1,4 +1,4 @@
-# Gameboy GRUB theme (3440x1440)
+# Gameboy GRUB theme (4k)
 
 desktop-image: "background.png"
 
@@ -7,7 +7,7 @@ title-text: ""
 
 terminal-font: "Pokemon GB Regular 18"
 terminal-left: "@SCREEN_X@"
-terminal-top: "460"
+terminal-top: "@SCREEN_Y@"
 terminal-width: "630"
 terminal-height: "430"
 terminal-box: "menu_bkg_*.png"
@@ -18,7 +18,7 @@ terminal-box: "menu_bkg_*.png"
     color = "#222744"
     align = "center"
     left = @SCREEN_X@
-    top = 470
+    top = @BOOT_TITLE_Y@
     height = 40
     width = 660
 }
@@ -27,7 +27,7 @@ terminal-box: "menu_bkg_*.png"
     menu_pixmap_style = "boot_menu_*.png"
     left = @SCREEN_X@
     width = 660
-    top = 510
+    top = @BOOT_MENU_Y@
     height = 340
     item_font = "Pokemon GB Regular 16"
     item_color = "#222744"
@@ -46,7 +46,7 @@ terminal-box: "menu_bkg_*.png"
     id = "__timeout__"
     left = @PROGRESS_BAR_X@
     width = 640
-    top = 850
+    top = @PROGRESS_BAR_Y@
     height = 30
     text = "Booting in %d seconds..."
     text_color = "#fffdfe"
@@ -56,7 +56,7 @@ terminal-box: "menu_bkg_*.png"
 }
 
 + label {
-    top = 1230
+    top = @KEYMAP_Y@
     left = @KEYMAP_X@
     width = 1500
     height = 50
