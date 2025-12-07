@@ -5,71 +5,19 @@ VERSION="v0.0.0.1"
 # exit on any failure
 set -e
 
+# get base directory of project regardless from where the script is called
+BASE_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
-#######################
-# Colors
-#######################
-
-COLOR_RESET="\033[0m"
-COLOR_CYAN="\033[0;36m"
-COLOR_GREEN="\033[0;32m"
-COLOR_RED="\033[0;31m"
-COLOR_YELLOW="\033[0;33m"
-COLOR_BLUE="\033[0;34m"
-COLOR_PURPLE="\033[0;35m"
-
-
-#######################
-# Helper functions
-#######################
-
-prompt () {
-  case ${1} in
-    "-s"|"--success")
-      echo -e "${COLOR_GREEN}${@/-s/}${COLOR_RESET}";;
-    "-e"|"--error")
-      echo -e "${COLOR_RED}${@/-e/}${COLOR_RESET}";;
-    "-w"|"--warning")
-      echo -e "${COLOR_YELLOW}${@/-w/}${COLOR_RESET}";;
-    "-v"|"--verbose")
-      if [[ ${VERBOSE} == "true" ]]; then
-        echo -e "${COLOR_RESET}${@/-v/}"
-      fi
-      ;;
-    "-i"|"--info")
-      echo -e "${COLOR_RESET}${@/-i/}";;
-    *)
-    echo -e "$@"
-    ;;
-  esac
-}
-
-usage() {
-cat << EOF
-
-Usage: $0 [OPTIONS]...
-
-OPTIONS:
-  -b, --background    background image (must be located in assets/<screen>/backgrounds/)
-  -c, --color         gameboy color                   [blue|cyan|green|orange|red|violet|yellow]
-  -s, --screen        screen resolution               [1920x1080|3440x1440]
-  -a, --align         gameboy horiziontal alignment   [left|center|right]
-  -o, --output        install output directory
-  -y, --yes           install without asking again
-  -d, --mkdir         make directory if it does not exist
-
-  -v, --verbose       verbose output
-  -h, --help          show this help
-
-EOF
-}
-
+# implementations
+source ${BASE_DIR}/impl/console.sh
+source ${BASE_DIR}/impl/arguments.sh
+source ${BASE_DIR}/impl/dependencies.sh
 
 #######################
 # Greeting
 #######################
 
-echo -e "${COLOR_PURPLE}"
+echo -e "${COLOR_GREEN}"
 echo "#################################################"
 echo "# GRUB-2 Bootloader GameBoy Theme"
 echo "# Install script"
@@ -79,155 +27,15 @@ echo -e "${COLOR_RESET}"
 
 
 #######################
-# Arguments
+# Install process
 #######################
 
-BACKGROUND=""
-SCREEN=""
-OUTPUT_DIR=""
-VERBOSE=false
-ASK_AGAIN=true
-GB_COLOR=""
-ALIGNMENT=""
-MKDIR=false
-
-# parse arguments
-while [[ $# -gt 0 ]]; do
-  case $1 in
-    -b|--background)
-      BACKGROUND="$2"
-      shift # past argument
-      shift # past value
-      ;;
-    -c|--color)
-      GB_COLOR="$2"
-      shift
-      shift
-      ;;
-    -s|--screen)
-      SCREEN="$2"
-      shift
-      shift
-      ;;
-    -o|--output)
-      OUTPUT_DIR="$2"
-      shift
-      shift
-      ;;
-    -a|--align)
-      ALIGNMENT="$2"
-      shift
-      shift
-      ;;
-    -v|--verbose)
-      VERBOSE=true
-      shift
-      ;;
-    -y|--yes)
-      ASK_AGAIN=false
-      shift
-      ;;
-    -d|--mkdir)
-      MKDIR=true
-      shift
-      ;;
-    -h|--help)
-      usage
-      exit 1
-      ;;
-    -*|--*|*)
-      echo "Unknown option $1"
-      exit 1
-      ;;
-  esac
-done
-
-# validate arguments
-
-case ${SCREEN} in
-	3440x1440)
-		ASSETS_DIR="./assets/${SCREEN}"
-		;;
-	*)
-		prompt -e "Screen resolution \"${SCREEN}\" not supported!"
-		usage
-		exit 1
-		;;
-esac
-
-if [ "$BACKGROUND" != "" ]; then
-	if [ -f "./assets/${SCREEN}/backgrounds/${BACKGROUND}.png" ]; then
-	  BACKGROUND_IMAGE="${ASSETS_DIR}/backgrounds/${BACKGROUND}.png"
-	else
-	  prompt -e "Background image \"${BACKGROUND}.png\" not found in assets/${SCREEN}/backgrounds/!"
-	  exit 1
-	fi
-else
-	prompt -e "Background image (option -b) required!"
-	usage
-	exit 1
-fi
+parse_arguments $@
+validate_arguments
+check_dependencies
 
 
-if [ "$OUTPUT_DIR" != "" ]; then
 
-	if [ ! -d "${OUTPUT_DIR}" ]; then
-	    if [ "${MKDIR}" == "true" ]; then
-	      prompt -v "Creating output directory ${OUTPUT_DIR}"
-	      mkdir ${OUTPUT_DIR}
-	    else
-	      prompt -w "Output directory \"${OUTPUT_DIR}\" does not exist!"
-              read -p "Do you want to create it? (y/n) " yn
-
-	      case $yn in
-	          y)
-		      prompt -v "Creating output directory ${OUTPUT_DIR}"
-	              mkdir ${OUTPUT_DIR}
-                      ;;
-	          n)
-		      prompt -i "Aborting..."
-		      exit 1
-		      ;;
-	          *)
-		      prompt -e "Invalid response"
-		      exit 1
-		      ;;
-	      esac
-	    fi
-	fi
-else
-	prompt -e "Output directory (option -o) required!"
-	usage
-	exit 1
-fi
-
-case ${GB_COLOR} in
-	blue) ;&
-	cyan) ;&
-	green) ;&
-	orange) ;&
-	red) ;&
-	violet) ;&
-	yellow)
-		GB_IMAGE="${ASSETS_DIR}/gameboy/gameboy-${GB_COLOR}.png"
-		;;
-	*)
-		prompt -e "Gameboy color \"${GB_COLOR}\" not supported!"
-		usage
-		exit 1
-		;;
-esac
-
-case ${ALIGNMENT} in
-	left) ;&
-	center) ;&
-	right) ;;
-	*)
-		prompt -e "Gameboy alignment \"${ALIGNMENT}\" not supported!"
-		usage
-		exit 1
-		;;
-esac
 
 echo ""
 prompt -i "Configuration:"
@@ -264,8 +72,7 @@ echo ""
 # Generate background
 #######################
 
-SCREEN_WIDTH="${SCREEN%x*}"
-SCREEN_HEIGHT="${SCREEN#*x}"
+
 GB_IMAGE_DIM=`file ${GB_IMAGE} -b | grep -Eo "[[:digit:]]+ *x *[[:digit:]]+" | tr -d '[:space:]'`
 GB_WIDTH="${GB_IMAGE_DIM%x*}"
 GB_HEIGHT="${GB_IMAGE_DIM#*x}"

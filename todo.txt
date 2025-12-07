@@ -1,6 +1,5 @@
 make nice icons
 find appropriate license
-icon color 1a1f38
 readme
 1080p
 allow out-of-tree backgrounds, but check size
@@ -8,4 +7,4 @@ allow out-of-tree backgrounds, but check size
 background image or color
 icon-color
 support config file
-match icon_width, icon_height with actual icon sizes
+match icon_width, icon_height with actual icon sizes?
