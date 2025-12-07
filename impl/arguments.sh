@@ -141,7 +141,7 @@ validate_arguments()
 
 	if [ -n "$BACKGROUND_IMG" ]; then
 		if [ -f "${BACKGROUND_IMG}" ]; then
-			BACKGROUND_IMG_DIM=`file ${BACKGROUND_IMG} -b | grep -Eo "[[:digit:]]+ *x *[[:digit:]]+" | tr -d '[:space:]'`
+			BACKGROUND_IMG_DIM=`file ${BACKGROUND_IMG} -b | grep -Eo "[[:digit:]]{4} *x *[[:digit:]]{4}" | tr -d '[:space:]'`
 			BACKGROUND_IMG_WIDTH="${BACKGROUND_IMG_DIM%x*}"
 			BACKGROUND_IMG_HEIGHT="${BACKGROUND_IMG_DIM#*x}"
 
