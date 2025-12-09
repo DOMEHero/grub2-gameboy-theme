@@ -1,0 +1,68 @@
+# Gameboy GRUB theme (1080p)
+
+desktop-image: "background.png"
+
+# no title
+title-text: ""
+
+terminal-font: "Pokemon GB Regular 16"
+terminal-left: "@SCREEN_X@"
+terminal-top: "@SCREEN_Y@"
+terminal-width: "440"
+terminal-height: "290"
+terminal-box: "menu_bkg_*.png"
+
++ label {
+    text = "GRUB-2 Bootloader"
+    font = "Pokemon GB Regular 22"
+    color = "#222744"
+    align = "center"
+    left = @SCREEN_X@
+    top = @BOOT_TITLE_Y@
+    height = 35
+    width = 440
+}
+
++ boot_menu {
+    menu_pixmap_style = "boot_menu_*.png"
+    left = @SCREEN_X@
+    width = 440
+    top = @BOOT_MENU_Y@
+    height = 220
+    item_font = "Pokemon GB Regular 18"
+    item_color = "#222744"
+    selected_item_color = "#222744"
+    icon_width = 64
+    icon_height = 64
+    item_icon_space = 12
+    item_height = 64
+    item_padding = 5
+    item_spacing = 0
+    selected_item_pixmap_style = "select_*.png"
+    scrollbar = false
+}
+
++ progress_bar {
+    id = "__timeout__"
+    left = @PROGRESS_BAR_X@
+    width = 420
+    top = @PROGRESS_BAR_Y@
+    height = 25
+    text = "Booting in %02d"
+    text_color = "#fffdfe"
+    bg_color = "#656ea3"
+    fg_color = "#222744"
+    font = "Pokemon GB Regular 16"
+}
+
++ label {
+    top = @KEYMAP_Y@
+    left = @KEYMAP_X@
+    width = 1000
+    height = 40
+    text = "@KEYMAP_SHORT@"
+    align = "center"
+    font = "Pokemon GB Regular 18"
+    color = "#fffdfe"
+}
+
