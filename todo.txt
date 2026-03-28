@@ -1,10 +1,6 @@
-make nice icons
 find appropriate license
 readme
-1080p
-allow out-of-tree backgrounds, but check size
--a|--align: center/left/right or absolute x/y
-background image or color
+background image or color, if -b =~ #rrggbb -> create single color file
+	convert -size 3840x2160 canvas:#ffff00 tmp.png
 icon-color
 support config file
-match icon_width, icon_height with actual icon sizes?
