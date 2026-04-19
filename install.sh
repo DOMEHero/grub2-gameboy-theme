@@ -45,6 +45,8 @@ fi
 prompt -i "\t* Asset size:\t\t${ASSETS}"
 prompt -i "\t* Gameboy color:\t${GB_COLOR}"
 prompt -i "\t* Gameboy position:\t${X_POS}|${Y_POS}"
+prompt -i "\t* Keymap color:\t\t${KEYMAP_COLOR}"
+prompt -i "\t* Content color:\t${CONTENT_COLOR}"
 prompt -i "\t* Output dir:\t\t${OUTPUT_DIR}"
 echo ""
 
@@ -116,6 +118,10 @@ echo ""
 prompt -v "Copying ${ASSETS} icons..."
 cp -r --no-preserve=ownership ${ASSETS_DIR}/icons ${OUTPUT_DIR}
 
+for file in `ls ${OUTPUT_DIR}/icons/*.png`; do
+    magick $file -fill "${CONTENT_COLOR}" -colorize 100 PNG32:$file
+done
+
 prompt -v "Copying remaining ${ASSETS} assets...\n"
 cp --no-preserve=ownership ${ASSETS_DIR}/select* ${OUTPUT_DIR}
 
@@ -147,6 +153,8 @@ sed -e "s/@SCREEN_X@/${GB_SCREEN_X}/g" \
     -e "s/@KEYMAP_Y@/${KEYMAP_Y}/g" \
     -e "s/@BOOT_TITLE_Y@/${BOOT_TITLE_Y}/g" \
     -e "s/@BOOT_MENU_Y@/${BOOT_MENU_Y}/g" \
+    -e "s/@KEYMAP_COLOR@/${KEYMAP_COLOR}/g" \
+    -e "s/@CONTENT_COLOR@/${CONTENT_COLOR}/g" \
     ./config/theme-${ASSETS}.txt.in > ${OUTPUT_DIR}/theme.txt
 
 

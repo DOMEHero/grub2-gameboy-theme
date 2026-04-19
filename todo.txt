@@ -1,4 +1,3 @@
 find appropriate license
 readme
-icon-color
 support config file

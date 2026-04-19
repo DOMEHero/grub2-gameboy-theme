@@ -15,7 +15,7 @@ terminal-box: "menu_bkg_*.png"
 + label {
     text = "GRUB-2 Bootloader"
     font = "Pokemon GB Regular 22"
-    color = "#222744"
+    color = "@CONTENT_COLOR@"
     align = "center"
     left = @SCREEN_X@
     top = @BOOT_TITLE_Y@
@@ -30,8 +30,8 @@ terminal-box: "menu_bkg_*.png"
     top = @BOOT_MENU_Y@
     height = 220
     item_font = "Pokemon GB Regular 18"
-    item_color = "#222744"
-    selected_item_color = "#222744"
+    item_color = "@CONTENT_COLOR@"
+    selected_item_color = "@CONTENT_COLOR@"
     icon_width = 64
     icon_height = 64
     item_icon_space = 12
@@ -63,6 +63,6 @@ terminal-box: "menu_bkg_*.png"
     text = "@KEYMAP_SHORT@"
     align = "center"
     font = "Pokemon GB Regular 18"
-    color = "#fffdfe"
+    color = "@KEYMAP_COLOR@"
 }
 

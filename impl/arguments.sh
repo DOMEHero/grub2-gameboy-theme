@@ -16,6 +16,8 @@ X_POS=""
 Y_POS="center"
 CREATE_OUTPUT_DIR=false
 ASSETS=""
+KEYMAP_COLOR="#ffffff"
+CONTENT_COLOR="#222744"
 
 #######################
 # Helper functions
@@ -30,6 +32,7 @@ Usage: $0 [OPTIONS]...
 OPTIONS:
   -b, --background    path to bg image, or bg color   /path/to/img.png or "#123456"
   -c, --color         gameboy color                   [blue|cyan|green|orange|red|violet|yellow]
+  -C, --content       content color                   rgb color, e.g. "#123456", defaults to "#222744"
   -s, --screen        screen resolution               e.g. 1920x1080, 3440x1440,...
   -o, --output        install output directory
   -y, --yes           install without asking again
@@ -37,6 +40,7 @@ OPTIONS:
   -a, --assets        asset size to use               [1080p|2k|4k]
   -X, --xpos          X position of gameboy           predefined [left|center|right], or custom absolute position
   -Y, --ypos          Y position of gameboy           custom absolute position, defaults to vertical center
+  -k, --keymap        keymap color                    rgb color, e.g. "#123456", defaults to "#FFFFFF"
 
   -v, --verbose       verbose output
   -h, --help          show this help
@@ -56,6 +60,11 @@ parse_arguments()
 			;;
 		-c|--color)
 			GB_COLOR="$2"
+			shift
+			shift
+			;;
+		-C|--content)
+			CONTENT_COLOR="$2"
 			shift
 			shift
 			;;
@@ -97,6 +106,11 @@ parse_arguments()
 			;;
 		-Y|--ypos)
 			Y_POS="$2"
+			shift
+			shift
+			;;
+		-k|--keymap)
+			KEYMAP_COLOR="$2"
 			shift
 			shift
 			;;
@@ -260,6 +274,16 @@ validate_arguments()
 	if (( Y_POS + GB_IMAGE_HEIGHT > SCREEN_HEIGHT )); then
 		prompt -e "Gameboy does not fit on screen with the y position being: ${Y_POS}"
 		prompt -e "${Y_POS} + ${GB_IMAGE_HEIGHT} (gameboy height) > ${SCREEN_HEIGHT} (screen height)"
+		exit 1
+	fi
+
+	if [[ ! ${KEYMAP_COLOR} =~ ${rgb_pattern} ]]; then
+		prompt -e "Invalid format for keymap color (option -k), expecting #RRGGBB"
+		exit 1
+	fi
+
+	if [[ ! ${CONTENT_COLOR} =~ ${rgb_pattern} ]]; then
+		prompt -e "Invalid format for content color (option -C), expecting #RRGGBB"
 		exit 1
 	fi
 }
