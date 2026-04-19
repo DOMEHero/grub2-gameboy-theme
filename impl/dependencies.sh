@@ -14,6 +14,7 @@ check()
 check_dependencies()
 {
 	check ffmpeg
-	check grub-mkfont	
+	check grub-mkfont
+	check magick
 }
 

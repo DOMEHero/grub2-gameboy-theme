@@ -37,7 +37,11 @@ check_dependencies
 echo ""
 prompt -i "Configuration:"
 prompt -i "\t* Screen:\t\t${SCREEN_RES}"
-prompt -i "\t* Background:\t\t${BACKGROUND_IMG}"
+if [ -n "$BACKGROUND_COLOR" ]; then
+	prompt -i "\t* Background:\t\t${BACKGROUND_IMG} (color)"
+else
+	prompt -i "\t* Background:\t\t${BACKGROUND_IMG} (image)"
+fi
 prompt -i "\t* Asset size:\t\t${ASSETS}"
 prompt -i "\t* Gameboy color:\t${GB_COLOR}"
 prompt -i "\t* Gameboy position:\t${X_POS}|${Y_POS}"
@@ -75,6 +79,11 @@ prompt -v "+ Background: ${BACKGROUND_IMG}"
 prompt -v "+ Gameboy: ${GB_IMAGE} (${GB_IMAGE_WIDTH}x${GB_IMAGE_HEIGHT})"
 echo ""
 
+if [ -n "$BACKGROUND_COLOR" ]; then
+    magick -size ${SCREEN_WIDTH}x${SCREEN_HEIGHT} canvas:${BACKGROUND_COLOR} /tmp/grub2_gb_bg.png
+    BACKGROUND_IMG=/tmp/grub2_gb_bg.png
+fi
+
 ffmpeg -i ${BACKGROUND_IMG} \
        -i ${GB_IMAGE} \
        -y \
@@ -82,6 +91,10 @@ ffmpeg -i ${BACKGROUND_IMG} \
        -v 24 \
        -update true \
        ${OUTPUT_DIR}/background.png
+
+if [ -n "$BACKGROUND_COLOR" ]; then
+    rm /tmp/grub2_gb_bg.png
+fi
 
 
 #######################

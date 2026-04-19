@@ -28,7 +28,7 @@ usage()
 Usage: $0 [OPTIONS]...
 
 OPTIONS:
-  -b, --background    path to background image
+  -b, --background    path to bg image, or bg color   /path/to/img.png or "#123456"
   -c, --color         gameboy color                   [blue|cyan|green|orange|red|violet|yellow]
   -s, --screen        screen resolution               e.g. 1920x1080, 3440x1440,...
   -o, --output        install output directory
@@ -130,7 +130,7 @@ validate_arguments()
 			;;
 		*)
 			if [ -z "$ASSETS" ]; then
-				prompt -e "Asset size (option -a) not provided, but is required!"
+				prompt -e "Required asset size (option -a) missing!"
 			else
 				prompt -e "Asset size \"${ASSETS}\" not supported!"
 			fi
@@ -139,23 +139,27 @@ validate_arguments()
 			;;
 	esac
 
+	local rgb_pattern='^#[A-Fa-f0-9]{6}$'
+
 	if [ -n "$BACKGROUND_IMG" ]; then
-		if [ -f "${BACKGROUND_IMG}" ]; then
+		if [[ ${BACKGROUND_IMG} =~ ${rgb_pattern} ]]; then
+			BACKGROUND_COLOR=${BACKGROUND_IMG}
+		elif [ -f "${BACKGROUND_IMG}" ]; then
 			BACKGROUND_IMG_DIM=`file ${BACKGROUND_IMG} -b | grep -Eo "[[:digit:]]{4} *x *[[:digit:]]{4}" | tr -d '[:space:]'`
 			BACKGROUND_IMG_WIDTH="${BACKGROUND_IMG_DIM%x*}"
 			BACKGROUND_IMG_HEIGHT="${BACKGROUND_IMG_DIM#*x}"
 
 			if [[ $SCREEN_WIDTH != $BACKGROUND_IMG_WIDTH || $SCREEN_HEIGHT != $BACKGROUND_IMG_HEIGHT ]]; then
-				prompt -e "Background image dimension (${BACKGROUND_IMG_DIM}) does not match screen resolution (${SCREEN_RES})"
+				prompt -e "Background image dimensions (${BACKGROUND_IMG_DIM}) do not match screen resolution (${SCREEN_RES})"
 				exit 1
 			fi
 		else
-		  prompt -e "Background image \"${BACKGROUND_IMG}\" not found!"
+		  prompt -e "Background image \"${BACKGROUND_IMG}\" not found or incorrect color format!"
 		  usage
 		  exit 1
 		fi
 	else
-		prompt -e "Background image (option -b) not provided, but is required!"
+		prompt -e "Required background image/color (option -b) missing!"
 		usage
 		exit 1
 	fi
@@ -186,7 +190,7 @@ validate_arguments()
 			fi
 		fi
 	else
-		prompt -e "Output directory (option -o) not provided, but is required!"
+		prompt -e "Required output directory (option -o) missing!"
 		usage
 		exit 1
 	fi
