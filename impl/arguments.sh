@@ -35,12 +35,13 @@ OPTIONS:
   -C, --content       content color                   rgb color, e.g. "#123456", defaults to "#222744"
   -s, --screen        screen resolution               e.g. 1920x1080, 3440x1440,...
   -o, --output        install output directory
-  -y, --yes           install without asking again
-  -d, --mkdir         create directory if nonexisting
+  -y, --yes           install without asking again    defaults to yes
+  -d, --mkdir         create directory if nonexisting defaults to no
   -a, --assets        asset size to use               [1080p|2k|4k]
   -X, --xpos          X position of gameboy           predefined [left|center|right], or custom absolute position
   -Y, --ypos          Y position of gameboy           custom absolute position, defaults to vertical center
   -k, --keymap        keymap color                    rgb color, e.g. "#123456", defaults to "#FFFFFF"
+  -f, --file          config file                     /path/to/file.conf
 
   -v, --verbose       verbose output
   -h, --help          show this help
@@ -111,6 +112,11 @@ parse_arguments()
 			;;
 		-k|--keymap)
 			KEYMAP_COLOR="$2"
+			shift
+			shift
+			;;
+		-f|--file)
+			source $2
 			shift
 			shift
 			;;
