@@ -1,7 +1,7 @@
 <div align="center">
 
 # GRUB Gameboy
-** A GRUB-2 Gameboy styled bootloader theme **
+**A GRUB-2 Gameboy styled bootloader theme**
 
 </div>
 
@@ -21,17 +21,17 @@ In theory the installation script supports any screen resolution, but the projec
 
 ## Dependencies
 
-- ffmpeg
+- **ffmpeg**\
 To merge images.
-- grub-mkfont
+- **grub-mkfont**\
 To create fonts usable by GRUB.
-- magick
+- **magick**\
 To create/fill images with color.
 
 
 ## Installation
 
-1. **Get this repo**
+1. **Get this repository**
 ```bash
 git clone --depth 1 https://codeberg.org/wast/grub2-gameboy-theme.git
 ```
@@ -69,42 +69,42 @@ Both ways provide the same options.
 
 ### Command line arguments
 
-- **-b, --background (required)**
+- **-b, --background (required)**\
 Path to background image or a background color in format "#RRGGBB".
 When providing a color, the script automatically generates a background image with this color.
 
-- **-c, --color (required)**
+- **-c, --color (required)**\
 Color of the gameboy to use. Available colors are: blue, cyan, green, orange, red, violet and yellow.
 
-- **-C, --content (default: #222744)**
+- **-C, --content (default: #222744)**\
 Color ("#RRGGBB") of the text and icons on the gameboy screen.
 
-- **-s, --screen (required)**
+- **-s, --screen (required)**\
 Screen resolution in format WxH, e.g. 1920x1080, 3440x1440,...
 This resolution must match the resolution of the background image provided.
 
-- **-o, --output (required)**
+- **-o, --output (required)**\
 Output directory. For real installations this would usually be something like "/boot/grub/themes/gameboy".
 
-- **-y, --yes (default: no)**
+- **-y, --yes (default: no)**\
 Usually the installation script prints out the configuration and asks again if it should proceed. This can be disabled by providing the -y flag, e.g. for automatic installs.
 
-- **-d, --mkdir (default: no)**
+- **-d, --mkdir (default: no)**\
 Flag to indicate if the output directory should be created if it does not exist yet.
 
-- **-a, --assets (required)**
+- **-a, --assets (required)**\
 Asset size to use, available: 1080p, 2k or 4k
 
-- **-X, --xpos (required)**
+- **-X, --xpos (required)**\
 X position of gameboy. This can be either a predefined position (left, center, right) or an absolute pixel position. The script checks and throws an error if the position is invalid.
 
-- **-Y, --ypos (default: vertical center)**
+- **-Y, --ypos (default: vertical center)**\
 Y position of gameboy. Defaults to the vertical center, but can be any absolute pixel position. The script checks and throws an error if the position is invalid.
 
-- **-k, --keymap (default: #FFFFFF)**
+- **-k, --keymap (default: #FFFFFF)**\
 Color of the keymap binding info text below the gameboy.
 
-- **-f, --file**
+- **-f, --file**\
 Path to a file containing the configuration. See below for how this file has to look.
 The position of this argument in the call is important, as every preceding argument will be overwritten, if the config file contains a value for it. But also every succeeding argument can overwrite the value in the config file. This allows for any mix of config file + command line arguments.
 
