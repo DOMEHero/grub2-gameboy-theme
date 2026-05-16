@@ -35,7 +35,7 @@ OPTIONS:
   -C, --content       content color                   rgb color, e.g. "#123456", defaults to "#222744"
   -s, --screen        screen resolution               e.g. 1920x1080, 3440x1440,...
   -o, --output        install output directory
-  -y, --yes           install without asking again    defaults to yes
+  -y, --yes           install without asking again    defaults to no
   -d, --mkdir         create directory if nonexisting defaults to no
   -a, --assets        asset size to use               [1080p|2k|4k]
   -X, --xpos          X position of gameboy           predefined [left|center|right], or custom absolute position
