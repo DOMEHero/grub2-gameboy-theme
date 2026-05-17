@@ -1,9 +1,0 @@
-* don't provide background images?
-	- provide 1 background each with source
-* readme
-	- overview + screenshots
-	- installation
-	- usage
-	- example config file
-	- example with test output + grub2-theme-preview
-	- credits to other grub themes, font creator, icon source
