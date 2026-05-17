@@ -7,7 +7,13 @@
 
 ## Previews
 
-todo
+<div align="center">
+  <img src="previews/blue_bg_green_gb.png" alt="Preview 1" width="500" height="280" style="border: 2px solid #f3d9d9ff; border-radius: 10px; box-shadow: 0 4px 12px rgba(232, 48, 48, 0.4); margin: 5px;">
+  <img src="previews/patrick_bg_violet_gb.png" alt="Preview 2" width="500" height="280" style="border: 2px solid #f3d9d9ff; border-radius: 10px; box-shadow: 0 4px 12px rgba(232, 48, 48, 0.4); margin: 5px;">
+  <br>
+  <img src="previews/pixel_bg_yellow_gb.png" alt="Preview 3" width="500" height="280" style="border: 2px solid #f3d9d9ff; border-radius: 10px; box-shadow: 0 4px 12px rgba(232, 48, 48, 0.4); margin: 5px;">
+  <img src="previews/batman_bg_red_gb.png" alt="Preview 4" width="500" height="280" style="border: 2px solid #f3d9d9ff; border-radius: 10px; box-shadow: 0 4px 12px rgba(232, 48, 48, 0.4); margin: 5px;">
+</div>
 
 
 ## Description
@@ -188,6 +194,7 @@ pipx run grub2-theme-preview --grub-cfg /boot/grub/grub.cfg --resolution 1920x10
 - Font: [Pokemon GB Font](https://www.fontspace.com/pokemon-gb-font-f9621) by Jackster
 - Icons: [vinceliuice/grub2-themes](https://github.com/vinceliuice/grub2-themes)
 - Gameboy image: ChatGPT
+- Background images: [HDQWalls](https://hdqwalls.com/)
 
 ### Utilities
 - [grub2-theme-preview](https://github.com/hartwork/grub2-theme-preview)
