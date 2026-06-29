@@ -29,7 +29,7 @@ In theory the installation script supports any screen resolution, but the projec
 
 - **ffmpeg**\
 To merge images.
-- **grub-mkfont**\
+- **grub-mkfont or grub2-mkfont**\
 To create fonts usable by GRUB.
 - **magick**\
 To create/fill images with color.

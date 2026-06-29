@@ -105,7 +105,7 @@ fi
 
 for size in ${FONT_SIZES}; do
     prompt -v "mkfont: Pokemon GB ${size}"
-    grub-mkfont -o ${OUTPUT_DIR}/pokemon-gb-${size}.pf2 -s ${size} ./assets/fonts/PokemonGb-RAeo.ttf
+    ${GAMEBOY_MKFONT} -o ${OUTPUT_DIR}/pokemon-gb-${size}.pf2 -s ${size} ./assets/fonts/PokemonGb-RAeo.ttf
 done
 
 echo ""
